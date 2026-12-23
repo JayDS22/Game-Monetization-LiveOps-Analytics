@@ -33,23 +33,27 @@ This platform demonstrates production-grade data science for free-to-play game m
 ## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph SRC[Data Sources]
-        P[Players 310K]
-        IAP[IAP Transactions 35K]
-        AB[A/B Test 90K]
+flowchart TD
+    subgraph sources ["Data Sources"]
+        direction LR
+        s1[Players<br/>310K]
+        s2[IAP Transactions<br/>35K]
+        s3[A/B Test<br/>90K]
     end
-    FE[Feature Engineering Pipeline<br/>59+ features: RFM, engagement, spending<br/>progression, demographics, retention<br/>SQL views: vw_daily_kpis, vw_cohort_retention]
-    SRC --> FE
-    FE --> SEG[Segmentation<br/>K-Means/RFM, DBSCAN/PCA]
-    FE --> FUNNEL[Funnels<br/>Conversion, LogReg/Chi²]
-    FE --> ABT[A/B Testing<br/>CUPED/Bayes, Bootstrap CI]
-    SEG --> LTV[LTV Forecast<br/>Cox/XGB/BGNBD]
-    FUNNEL --> CHURN[Churn<br/>XGB + SHAP]
-    ABT --> OPS[Live-Ops<br/>Alerts / Recs]
-    LTV --> DASH[Streamlit Dashboard<br/>6 tabs, KPI cards<br/>Cohort heatmaps, SHAP]
-    CHURN --> DASH
-    OPS --> DASH
+
+    sources --> feat["Feature Engineering Pipeline<br/>59+ features: RFM, engagement, spending, progression,<br/>demographics, retention scores, social multipliers<br/>SQL views: vw_daily_kpis, vw_cohort_retention, etc."]
+
+    feat --> seg["Segmentation<br/>K-Means / RFM<br/>DBSCAN / PCA"]
+    feat --> fun["Funnels<br/>Conversion<br/>LogReg / Chi²"]
+    feat --> ab["A/B Testing<br/>CUPED / Bayes<br/>Bootstrap CI"]
+
+    seg --> ltv["LTV Forecast<br/>Cox / XGB / BG-NBD"]
+    fun --> churn["Churn<br/>XGB + SHAP"]
+    ab --> ops["Live-Ops<br/>Alerts / Recommendations"]
+
+    ltv --> dash["Streamlit Dashboard<br/>6 Tabs · KPI Cards · Cohort Heatmaps · SHAP"]
+    churn --> dash
+    ops --> dash
 ```
 
 ---
