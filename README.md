@@ -29,43 +29,28 @@ This platform demonstrates production-grade data science for free-to-play game m
 
 ## 🏗️ Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    DATA SOURCES                              │
-│  ┌──────────────┐ ┌──────────────┐ ┌──────────────────────┐ │
-│  │ Players (310K)│ │ IAP Txns (35K)│ │ A/B Test (90K)     │ │
-│  └──────┬───────┘ └──────┬───────┘ └──────────┬───────────┘ │
-└─────────┼────────────────┼─────────────────────┼─────────────┘
-          │                │                     │
-          ▼                ▼                     ▼
-┌─────────────────────────────────────────────────────────────┐
-│              FEATURE ENGINEERING PIPELINE                     │
-│  59+ features: RFM, engagement, spending, progression,       │
-│  demographics, retention scores, social multipliers          │
-│  SQL views: vw_daily_kpis, vw_cohort_retention, etc.        │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-          ┌────────────────┼────────────────┐
-          ▼                ▼                ▼
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│ Segmentation │ │   Funnels    │ │  A/B Testing │
-│ K-Means/RFM  │ │ Conversion   │ │ CUPED/Bayes  │
-│ DBSCAN/PCA   │ │ LogReg/Chi²  │ │ Bootstrap CI │
-└──────┬───────┘ └──────┬───────┘ └──────┬───────┘
-       │                │                │
-       ▼                ▼                ▼
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│ LTV Forecast │ │    Churn     │ │  Live-Ops    │
-│ Cox/XGB/BGNBD│ │ XGB+SHAP    │ │ Alerts/Recs  │
-└──────┬───────┘ └──────┬───────┘ └──────┬───────┘
-       │                │                │
-       └────────────────┼────────────────┘
-                        ▼
-         ┌──────────────────────────┐
-         │   STREAMLIT DASHBOARD    │
-         │  6 Tabs • KPI Cards •    │
-         │  Cohort Heatmaps • SHAP  │
-         └──────────────────────────┘
+```mermaid
+flowchart TD
+    subgraph sources ["Data Sources"]
+        direction LR
+        s1[Players<br/>310K]
+        s2[IAP Transactions<br/>35K]
+        s3[A/B Test<br/>90K]
+    end
+
+    sources --> feat["Feature Engineering Pipeline<br/>59+ features: RFM, engagement, spending, progression,<br/>demographics, retention scores, social multipliers<br/>SQL views: vw_daily_kpis, vw_cohort_retention, etc."]
+
+    feat --> seg["Segmentation<br/>K-Means / RFM<br/>DBSCAN / PCA"]
+    feat --> fun["Funnels<br/>Conversion<br/>LogReg / Chi²"]
+    feat --> ab["A/B Testing<br/>CUPED / Bayes<br/>Bootstrap CI"]
+
+    seg --> ltv["LTV Forecast<br/>Cox / XGB / BG-NBD"]
+    fun --> churn["Churn<br/>XGB + SHAP"]
+    ab --> ops["Live-Ops<br/>Alerts / Recommendations"]
+
+    ltv --> dash["Streamlit Dashboard<br/>6 Tabs · KPI Cards · Cohort Heatmaps · SHAP"]
+    churn --> dash
+    ops --> dash
 ```
 
 ---
